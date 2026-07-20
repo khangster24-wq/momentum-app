@@ -1,29 +1,74 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { getOnboardingState } from '../lib/storage';
+import ChecklistItem from '../components/ChecklistItem';
+import WeekGlance from '../components/WeekGlance';
+import { getTodayKey } from '../lib/date';
+import { getDayGrid, getResetDay } from '../lib/streak';
+import { getDays, getOnboardingState, setDayRecord, type DayRecord } from '../lib/storage';
+
+const EMPTY_RECORD: DayRecord = {
+  jobSearchDone: false,
+  wellnessDone: false,
+  jobSearchNote: '',
+  wellnessNote: '',
+};
 
 export default function Home() {
-  const [checkingOnboarding, setCheckingOnboarding] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [today] = useState(getTodayKey());
+  const [record, setRecord] = useState<DayRecord>(EMPTY_RECORD);
+  const [priorDays, setPriorDays] = useState<Record<string, DayRecord>>({});
 
   useEffect(() => {
-    getOnboardingState().then((state) => {
+    getOnboardingState().then(async (state) => {
       if (!state?.completedOnboarding) {
         router.replace('/onboarding');
-      } else {
-        setCheckingOnboarding(false);
+        return;
       }
+      const days = await getDays();
+      setPriorDays(days);
+      setRecord(days[today] ?? EMPTY_RECORD);
+      setLoading(false);
     });
-  }, []);
+  }, [today]);
 
-  if (checkingOnboarding) {
+  const allDays = useMemo(() => ({ ...priorDays, [today]: record }), [priorDays, record, today]);
+  const resetDay = useMemo(() => getResetDay(allDays, today), [allDays, today]);
+  const weekGrid = useMemo(() => getDayGrid(allDays, 7, today), [allDays, today]);
+
+  function persist(nextRecord: DayRecord) {
+    setRecord(nextRecord);
+    setDayRecord(today, nextRecord);
+  }
+
+  if (loading) {
     return <View style={styles.container} />;
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Momentum</Text>
+      <Text style={styles.streak}>Day {resetDay} of your reset</Text>
+      <WeekGlance days={weekGrid} />
+
+      <View style={styles.checklist}>
+        <ChecklistItem
+          label="Job-search action"
+          done={record.jobSearchDone}
+          note={record.jobSearchNote}
+          onToggle={() => persist({ ...record, jobSearchDone: !record.jobSearchDone })}
+          onNoteChange={(note) => persist({ ...record, jobSearchNote: note })}
+        />
+        <ChecklistItem
+          label="Wellness action"
+          done={record.wellnessDone}
+          note={record.wellnessNote}
+          onToggle={() => persist({ ...record, wellnessDone: !record.wellnessDone })}
+          onNoteChange={(note) => persist({ ...record, wellnessNote: note })}
+        />
+      </View>
+
       <StatusBar style="auto" />
     </View>
   );
@@ -33,11 +78,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: 80,
+    paddingHorizontal: 24,
+    gap: 24,
   },
-  title: {
-    fontSize: 20,
-    fontWeight: '600',
+  streak: {
+    fontSize: 22,
+    fontWeight: '700',
+  },
+  checklist: {
+    gap: 28,
   },
 });
