@@ -21,3 +21,28 @@ export function addDays(dateKey: string, delta: number): string {
 export function getLastNDays(n: number, endDateKey: string = getTodayKey()): string[] {
   return Array.from({ length: n }, (_, i) => addDays(endDateKey, i - (n - 1)));
 }
+
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+export function getWeekdayLabel(dateKey: string): string {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return WEEKDAY_LABELS[new Date(year, month - 1, day).getDay()];
+}
+
+// "HH:mm" local-time-of-day strings, used for the daily reminder setting.
+export function timeToDate(time: string): Date {
+  const [hours, minutes] = time.split(':').map(Number);
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+  return date;
+}
+
+export function dateToTime(date: Date): string {
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+export function formatTimeLabel(time: string): string {
+  return timeToDate(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
