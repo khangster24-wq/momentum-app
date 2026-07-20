@@ -3,3 +3,9 @@ node_modules
 dist
 coverage
 package-lock.json
+
+# Project docs and agent definitions are hand-maintained content, not code.
+docs
+CLAUDE.md
+README.md
+.claude

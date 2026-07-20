@@ -1,5 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getDays, setDayRecord, getOnboardingState, setOnboardingState } from '../lib/storage';
+import {
+  getDays,
+  setDayRecord,
+  getOnboardingState,
+  setOnboardingState,
+  getReminderSettings,
+  setReminderSettings,
+} from '../lib/storage';
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -27,4 +34,16 @@ test('onboarding state round-trips through storage', async () => {
 
 test('missing onboarding state returns null', async () => {
   expect(await getOnboardingState()).toBeNull();
+});
+
+test('reminder settings round-trip through storage', async () => {
+  const settings = { enabled: true, time: '09:00' };
+
+  await setReminderSettings(settings);
+
+  expect(await getReminderSettings()).toEqual(settings);
+});
+
+test('missing reminder settings returns null', async () => {
+  expect(await getReminderSettings()).toBeNull();
 });

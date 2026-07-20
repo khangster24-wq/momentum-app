@@ -3,12 +3,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const KEYS = {
   onboarding: 'momentum:onboarding',
   days: 'momentum:days',
+  reminderSettings: 'momentum:reminderSettings',
 } as const;
 
 export type OnboardingState = {
   completedOnboarding: boolean;
   jobSearchActionTypes: string[];
   wellnessActionTypes: string[];
+};
+
+export type ReminderSettings = {
+  enabled: boolean;
+  // 24-hour "HH:mm" local time.
+  time: string;
 };
 
 export type DayRecord = {
@@ -41,7 +48,20 @@ export async function setDayRecord(date: string, record: DayRecord): Promise<voi
   await AsyncStorage.setItem(KEYS.days, JSON.stringify(days));
 }
 
+export async function getReminderSettings(): Promise<ReminderSettings | null> {
+  const raw = await AsyncStorage.getItem(KEYS.reminderSettings);
+  return raw ? (JSON.parse(raw) as ReminderSettings) : null;
+}
+
+export async function setReminderSettings(settings: ReminderSettings): Promise<void> {
+  await AsyncStorage.setItem(KEYS.reminderSettings, JSON.stringify(settings));
+}
+
 export async function exportAllData(): Promise<string> {
-  const [onboarding, days] = await Promise.all([getOnboardingState(), getDays()]);
-  return JSON.stringify({ onboarding, days }, null, 2);
+  const [onboarding, days, reminderSettings] = await Promise.all([
+    getOnboardingState(),
+    getDays(),
+    getReminderSettings(),
+  ]);
+  return JSON.stringify({ onboarding, days, reminderSettings }, null, 2);
 }
