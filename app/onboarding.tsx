@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
+import ReminderTimePicker from '../components/ReminderTimePicker';
 import SelectableChipGroup from '../components/SelectableChipGroup';
 import { setOnboardingState, setReminderSettings } from '../lib/storage';
 
@@ -16,30 +16,11 @@ const WELLNESS_OPTIONS = ['Walk', 'Workout', 'Stretch', 'Get outside'];
 
 const DEFAULT_REMINDER_TIME = '09:00';
 
-function timeToDate(time: string): Date {
-  const [hours, minutes] = time.split(':').map(Number);
-  const date = new Date();
-  date.setHours(hours, minutes, 0, 0);
-  return date;
-}
-
-function dateToTime(date: Date): string {
-  const hours = date.getHours().toString().padStart(2, '0');
-  const minutes = date.getMinutes().toString().padStart(2, '0');
-  return `${hours}:${minutes}`;
-}
-
-function formatTimeLabel(time: string): string {
-  const date = timeToDate(time);
-  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
-
 export default function Onboarding() {
   const [jobSearchTypes, setJobSearchTypes] = useState<string[]>([]);
   const [wellnessTypes, setWellnessTypes] = useState<string[]>([]);
   const [reminderEnabled, setReminderEnabled] = useState(false);
   const [reminderTime, setReminderTime] = useState(DEFAULT_REMINDER_TIME);
-  const [showTimePicker, setShowTimePicker] = useState(false);
 
   const canContinue = jobSearchTypes.length > 0 && wellnessTypes.length > 0;
 
@@ -53,15 +34,6 @@ export default function Onboarding() {
     setWellnessTypes((current) =>
       current.includes(option) ? current.filter((o) => o !== option) : [...current, option],
     );
-  }
-
-  function onTimeChange(event: DateTimePickerEvent, date?: Date) {
-    if (Platform.OS === 'android') {
-      setShowTimePicker(false);
-    }
-    if (event.type === 'set' && date) {
-      setReminderTime(dateToTime(date));
-    }
   }
 
   async function handleGetStarted() {
@@ -96,32 +68,12 @@ export default function Onboarding() {
         onToggle={toggleWellnessType}
       />
 
-      <View style={styles.reminderRow}>
-        <View style={styles.reminderTextGroup}>
-          <Text style={styles.sectionLabel}>Daily reminder</Text>
-          <Text style={styles.reminderHint}>Optional &mdash; you can change this later.</Text>
-        </View>
-        <Switch value={reminderEnabled} onValueChange={setReminderEnabled} />
-      </View>
-
-      {reminderEnabled && (
-        <Pressable
-          style={styles.timeButton}
-          onPress={() => setShowTimePicker(true)}
-          accessibilityRole="button"
-        >
-          <Text style={styles.timeButtonText}>{formatTimeLabel(reminderTime)}</Text>
-        </Pressable>
-      )}
-
-      {reminderEnabled && (showTimePicker || Platform.OS === 'ios') && (
-        <DateTimePicker
-          value={timeToDate(reminderTime)}
-          mode="time"
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onChange={onTimeChange}
-        />
-      )}
+      <ReminderTimePicker
+        enabled={reminderEnabled}
+        time={reminderTime}
+        onToggle={setReminderEnabled}
+        onTimeChange={setReminderTime}
+      />
 
       <Pressable
         style={[styles.continueButton, !canContinue && styles.continueButtonDisabled]}
@@ -152,31 +104,6 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 16,
-    fontWeight: '600',
-  },
-  reminderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  reminderTextGroup: {
-    flex: 1,
-    gap: 2,
-  },
-  reminderHint: {
-    fontSize: 13,
-    color: '#777',
-  },
-  timeButton: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: '#d0d0d0',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-  },
-  timeButtonText: {
-    fontSize: 15,
     fontWeight: '600',
   },
   continueButton: {

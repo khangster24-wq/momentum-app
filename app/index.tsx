@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import ChecklistItem from '../components/ChecklistItem';
@@ -49,7 +49,12 @@ export default function Home() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.streak}>Day {resetDay} of your reset</Text>
+      <View style={styles.header}>
+        <Text style={styles.streak}>Day {resetDay} of your reset</Text>
+        <Pressable onPress={() => router.push('/progress')} accessibilityRole="button">
+          <Text style={styles.progressLink}>Progress</Text>
+        </Pressable>
+      </View>
       <WeekGlance days={weekGrid} />
 
       <View style={styles.checklist}>
@@ -82,9 +87,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     gap: 24,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   streak: {
     fontSize: 22,
     fontWeight: '700',
+  },
+  progressLink: {
+    fontSize: 15,
+    color: '#2f6f4f',
+    fontWeight: '600',
   },
   checklist: {
     gap: 28,

@@ -1,4 +1,4 @@
-import { formatDateKey, addDays, getLastNDays } from '../lib/date';
+import { formatDateKey, addDays, getLastNDays, getWeekdayLabel } from '../lib/date';
 
 test('formatDateKey pads month and day', () => {
   expect(formatDateKey(new Date(2026, 0, 5))).toBe('2026-01-05');
@@ -19,4 +19,9 @@ test('getLastNDays returns n days ending at the given date, oldest to newest', (
     '2026-01-09',
     '2026-01-10',
   ]);
+});
+
+test('getWeekdayLabel returns the short weekday name', () => {
+  expect(getWeekdayLabel('2026-01-10')).toBe('Sat');
+  expect(getWeekdayLabel('2026-01-04')).toBe('Sun');
 });
