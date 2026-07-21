@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import ChecklistItem from '../components/ChecklistItem';
 import WeekGlance from '../components/WeekGlance';
 import { getTodayKey } from '../lib/date';
 import { getDayGrid, getResetDay } from '../lib/streak';
+import { colors, fontFamily } from '../lib/theme';
 import { getDays, getOnboardingState, setDayRecord, type DayRecord } from '../lib/storage';
 
 const EMPTY_RECORD: DayRecord = {
@@ -44,7 +45,11 @@ export default function Home() {
   }
 
   if (loading) {
-    return <View style={styles.container} />;
+    return (
+      <View style={[styles.container, styles.centered]}>
+        <ActivityIndicator color={colors.secondaryText} />
+      </View>
+    );
   }
 
   return (
@@ -60,6 +65,7 @@ export default function Home() {
       <View style={styles.checklist}>
         <ChecklistItem
           label="Job-search action"
+          accentColor={colors.jobSearch}
           done={record.jobSearchDone}
           note={record.jobSearchNote}
           onToggle={() => persist({ ...record, jobSearchDone: !record.jobSearchDone })}
@@ -67,6 +73,7 @@ export default function Home() {
         />
         <ChecklistItem
           label="Wellness action"
+          accentColor={colors.wellness}
           done={record.wellnessDone}
           note={record.wellnessNote}
           onToggle={() => persist({ ...record, wellnessDone: !record.wellnessDone })}
@@ -82,10 +89,15 @@ export default function Home() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
     paddingTop: 80,
     paddingHorizontal: 24,
     gap: 24,
+  },
+  centered: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 0,
   },
   header: {
     flexDirection: 'row',
@@ -94,12 +106,13 @@ const styles = StyleSheet.create({
   },
   streak: {
     fontSize: 22,
-    fontWeight: '700',
+    fontFamily: fontFamily.medium,
+    color: colors.ink,
   },
   progressLink: {
     fontSize: 15,
-    color: '#2f6f4f',
-    fontWeight: '600',
+    fontFamily: fontFamily.medium,
+    color: colors.primary,
   },
   checklist: {
     gap: 28,

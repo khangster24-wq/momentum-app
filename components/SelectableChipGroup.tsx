@@ -1,12 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, fontFamily } from '../lib/theme';
 
 type Props = {
   options: string[];
   selected: string[];
+  accentColor: string;
   onToggle: (option: string) => void;
 };
 
-export default function SelectableChipGroup({ options, selected, onToggle }: Props) {
+export default function SelectableChipGroup({ options, selected, accentColor, onToggle }: Props) {
   return (
     <View style={styles.container}>
       {options.map((option) => {
@@ -15,11 +17,21 @@ export default function SelectableChipGroup({ options, selected, onToggle }: Pro
           <Pressable
             key={option}
             onPress={() => onToggle(option)}
-            style={[styles.chip, isSelected && styles.chipSelected]}
+            style={[
+              styles.chip,
+              isSelected && { borderColor: accentColor, backgroundColor: `${accentColor}1A` },
+            ]}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isSelected }}
           >
-            <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>{option}</Text>
+            <Text
+              style={[
+                styles.chipText,
+                isSelected && { color: accentColor, fontFamily: fontFamily.medium },
+              ]}
+            >
+              {option}
+            </Text>
           </Pressable>
         );
       })}
@@ -35,21 +47,14 @@ const styles = StyleSheet.create({
   },
   chip: {
     borderWidth: 1,
-    borderColor: '#d0d0d0',
+    borderColor: colors.border,
     borderRadius: 20,
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
-  chipSelected: {
-    borderColor: '#2f6f4f',
-    backgroundColor: '#eaf5ee',
-  },
   chipText: {
     fontSize: 14,
-    color: '#333',
-  },
-  chipTextSelected: {
-    color: '#2f6f4f',
-    fontWeight: '600',
+    fontFamily: fontFamily.regular,
+    color: colors.ink,
   },
 });

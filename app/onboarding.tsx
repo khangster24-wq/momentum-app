@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import ReminderTimePicker from '../components/ReminderTimePicker';
 import SelectableChipGroup from '../components/SelectableChipGroup';
+import { colors, fontFamily } from '../lib/theme';
 import { setOnboardingState, setReminderSettings } from '../lib/storage';
 
 const JOB_SEARCH_OPTIONS = [
@@ -58,6 +59,7 @@ export default function Onboarding() {
       <SelectableChipGroup
         options={JOB_SEARCH_OPTIONS}
         selected={jobSearchTypes}
+        accentColor={colors.jobSearch}
         onToggle={toggleJobSearchType}
       />
 
@@ -65,6 +67,7 @@ export default function Onboarding() {
       <SelectableChipGroup
         options={WELLNESS_OPTIONS}
         selected={wellnessTypes}
+        accentColor={colors.wellness}
         onToggle={toggleWellnessType}
       />
 
@@ -92,33 +95,37 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingTop: 64,
     gap: 20,
+    backgroundColor: colors.background,
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
+    fontFamily: fontFamily.medium,
+    color: colors.ink,
   },
   subtitle: {
     fontSize: 15,
-    color: '#555',
+    fontFamily: fontFamily.regular,
+    color: colors.secondaryText,
     lineHeight: 21,
   },
   sectionLabel: {
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: fontFamily.medium,
+    color: colors.ink,
   },
   continueButton: {
     marginTop: 12,
-    backgroundColor: '#2f6f4f',
+    backgroundColor: colors.primary,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
   },
   continueButtonDisabled: {
-    backgroundColor: '#a8c4b4',
+    backgroundColor: colors.primaryMuted,
   },
   continueButtonText: {
-    color: '#fff',
+    color: colors.background,
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: fontFamily.medium,
   },
 });
