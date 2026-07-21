@@ -36,10 +36,8 @@ Avoid literal iconography (no briefcase, no dumbbell, no checkmark-in-a-circle c
 
 ## Status
 
-Name locked as Momentum. Logo built as a hand-crafted SVG (no Gemini API key was configured in this environment for the AI logo generator, so the mark was built directly as vector art from the concept below — zero cost, no account needed, and fits the app's "free to build" ethos anyway).
+Name locked as Momentum. Logo finalized as `assets/brand/Minimalist App Icon Design Jul 20 2026.png` (1254x1254 raster, square, off-white background baked in) — used as the Expo app icon source. `assets/icon.png`, `assets/android-icon-foreground.png` (transparent, mark only, scaled to fit Android's adaptive-icon safe zone), `assets/splash-icon.png`, and `assets/favicon.png` are all generated from this file.
 
-Files: `assets/brand/app-icon.svg` (square mark, 1024x1024, use as the Expo app icon source) and `assets/brand/logo-lockup.svg` (horizontal wordmark + mark, for a website/README/header use).
+`assets/brand/logo-lockup.svg` (horizontal wordmark + mark, for a website/README/header use) is still the hand-crafted SVG from the original concept.
 
-Mark: two soft ellipses in the job-search (lavender `#7B7FA6`) and wellness (sage `#7A8B6F`) accent colors, crossing diagonally like two strokes meeting — echoes the "two paired actions, one ritual" mechanic and reads faintly as an M. A small warm gold (`#C08552`) dot marks the point where they meet, representing a completed day. Background is the warm off-white (`#F7F4EF`).
-
-If you'd rather have an AI-generated alternative to compare against, get a free key at aistudio.google.com/apikey and the design skill's logo generator can produce additional concepts from the same brief.
+Mark: two soft, flowing shapes in the job-search (lavender `#7B7FA6`) and wellness (sage `#7A8B6F`) accent colors, curving together like two strokes meeting to form a continuous "S" — echoes the "two paired actions, one ritual" mechanic. A small warm gold (`#C08552`) dot marks the point where they meet, representing a completed day. Background is the warm off-white (`#F7F4EF`).

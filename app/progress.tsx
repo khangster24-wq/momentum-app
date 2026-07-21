@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import ReminderTimePicker from '../components/ReminderTimePicker';
 import WeeklyGrid from '../components/WeeklyGrid';
 import { exportData } from '../lib/export';
 import { scheduleDailyReminder, cancelDailyReminder } from '../lib/notifications';
 import { getDayGrid, getResetDay } from '../lib/streak';
+import { colors, fontFamily } from '../lib/theme';
 import {
   getDays,
   getReminderSettings,
@@ -61,14 +62,18 @@ export default function Progress() {
   }
 
   if (loading) {
-    return <View style={styles.container} />;
+    return (
+      <View style={[styles.screen, styles.centered]}>
+        <ActivityIndicator color={colors.secondaryText} />
+      </View>
+    );
   }
 
   const resetDay = getResetDay(days);
   const weekGrid = getDayGrid(days, 7);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         accessibilityRole="button"
@@ -101,47 +106,58 @@ export default function Progress() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
   container: {
     padding: 24,
     paddingTop: 64,
     gap: 24,
   },
+  centered: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   backLink: {
     fontSize: 15,
-    color: '#2f6f4f',
-    fontWeight: '600',
+    fontFamily: fontFamily.medium,
+    color: colors.primary,
   },
   title: {
     fontSize: 24,
-    fontWeight: '700',
+    fontFamily: fontFamily.medium,
+    color: colors.ink,
   },
   resetDay: {
     fontSize: 17,
-    fontWeight: '600',
+    fontFamily: fontFamily.medium,
+    color: colors.ink,
     marginTop: -12,
   },
   settings: {
     marginTop: 12,
     paddingTop: 20,
     borderTopWidth: 1,
-    borderTopColor: '#eee',
+    borderTopColor: colors.border,
     gap: 16,
   },
   exportButton: {
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: '#2f6f4f',
+    borderColor: colors.primary,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
   exportError: {
     fontSize: 13,
-    color: '#a04040',
+    fontFamily: fontFamily.regular,
+    color: colors.danger,
   },
   exportButtonText: {
-    color: '#2f6f4f',
+    color: colors.primary,
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: fontFamily.medium,
   },
 });

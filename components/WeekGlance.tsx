@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { colors, fontFamily } from '../lib/theme';
 import type { GridDay } from '../lib/streak';
 
 const STATUS_COLOR: Record<GridDay['status'], string> = {
-  full: '#2f6f4f',
-  partial: '#a8c4b4',
-  empty: '#e5e5e5',
+  full: colors.success,
+  partial: colors.gridPartial,
+  empty: colors.gridEmpty,
 };
 
 type Props = {
@@ -12,17 +13,28 @@ type Props = {
 };
 
 export default function WeekGlance({ days }: Props) {
+  const hasHistory = days.some((day) => day.status !== 'empty');
+
   return (
     <View style={styles.container}>
-      {days.map((day) => (
-        <View key={day.date} style={[styles.dot, { backgroundColor: STATUS_COLOR[day.status] }]} />
-      ))}
+      <View style={styles.row}>
+        {days.map((day) => (
+          <View
+            key={day.date}
+            style={[styles.dot, { backgroundColor: STATUS_COLOR[day.status] }]}
+          />
+        ))}
+      </View>
+      {!hasHistory && <Text style={styles.hint}>Your week fills in as you go.</Text>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    gap: 6,
+  },
+  row: {
     flexDirection: 'row',
     gap: 8,
   },
@@ -30,5 +42,10 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 6,
+  },
+  hint: {
+    fontSize: 13,
+    fontFamily: fontFamily.regular,
+    color: colors.secondaryText,
   },
 });
